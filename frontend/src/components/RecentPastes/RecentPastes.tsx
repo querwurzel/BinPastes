@@ -1,5 +1,5 @@
-import {A} from '@solidjs/router';
-import {createResource, For, JSX, Match, onCleanup, onMount, Show, Switch} from 'solid-js';
+import {createStore, Errored, For, Loading, onCleanup, onSettled, refresh, Show} from 'solid-js';
+import type {JSX} from '@solidjs/web';
 import ApiClient from '../../api/client';
 import {PasteListView} from '../../api/model/PasteListView';
 import {AppContext} from '../../AppContext';
@@ -9,11 +9,11 @@ import styles from './recentPastes.module.css';
 
 const RecentPastes: () => JSX.Element = () => {
 
-  const [pastes, { mutate, refetch }] = createResource(ApiClient.findAll);
+  const [pastes, setPastes] = createStore<Array<PasteListView>>(() => ApiClient.findAll(), []);
 
-  let intervalHandle;
+  let intervalHandle: number | undefined;
 
-  onMount(() => {
+  onSettled(() => {
     startSchedule();
 
     AppContext.onPasteCreated((paste) => {
@@ -28,16 +28,20 @@ const RecentPastes: () => JSX.Element = () => {
         isPermanent: paste.isPermanent,
         sizeInBytes: paste.sizeInBytes
       };
-      mutate(prev => [newItem].concat(prev));
+      setPastes(draft => { draft.unshift(newItem) });
     });
 
     AppContext.onPasteDeleted((paste) => {
       restartSchedule();
-      mutate(prev => prev.filter(item => item.id !== paste.id));
+      setPastes(draft => draft.filter(item => item.id !== paste.id));
     });
   })
 
   onCleanup(() => stopSchedule());
+
+  function refetch() {
+    refresh(pastes);
+  }
 
   function manualRefetch() {
     restartSchedule();
@@ -60,34 +64,31 @@ const RecentPastes: () => JSX.Element = () => {
   return (
     <div class={styles.recentPastes}>
 
-      <Switch>
-        <Match when={pastes.error}>
-          <h2>Loading ..</h2>
-        </Match>
-        <Match when={pastes.latest}>
+      <Errored fallback={<h2>Loading ..</h2>}>
+        <Loading>
           <h2>
             <strong>
-              <Show when={pastes()?.length} fallback={"Nothing pasted yet"}>
-              Last {pastes()?.length} pastes
+              <Show when={pastes.length} fallback={"Nothing pasted yet"}>
+              Last {pastes.length} pastes
               </Show>
             </strong>
             &nbsp;
             <span class={styles.refetch} onClick={manualRefetch}>↻</span>
           </h2>
 
-          <A class={styles.searchLink} activeClass={styles.searchLinkActive} href={'/paste/search'}>Search all pastes</A>
+          <a class={styles.searchLink} href={'/paste/search'}>Search all pastes</a>
 
           <ol>
-            <For each={pastes()}>{item =>
+            <For each={pastes}>{item =>
             <li class={styles.item}>
-              <p><A href={'/paste/' + item.id}>{item.title || 'Untitled' }</A> <Show when={item.isPermanent}><span title="Permanent"><Infinity/></span></Show> <Show when={item.isEncrypted} keyed><span title="Encrypted"><Lock/></span></Show></p>
+              <p><a href={'/paste/' + item.id}>{item.title || 'Untitled' }</a> <Show when={item.isPermanent}><span title="Permanent"><Infinity/></span></Show> <Show when={item.isEncrypted}><span title="Encrypted"><Lock/></span></Show></p>
               <p><strong>Created:</strong> <time title={toDateTimeString(item.dateCreated)}>{relativeDiffLabel(item.dateCreated)}</time><span> | </span><strong>Size:</strong>{item.sizeInBytes}&nbsp;bytes</p>
             </li>
             }
             </For>
           </ol>
-        </Match>
-      </Switch>
+        </Loading>
+      </Errored>
     </div>
   )
 }

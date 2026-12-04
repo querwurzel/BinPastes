@@ -10,7 +10,7 @@
   "scripts": {
     "start": "vite",
     "dev": "vite",
-    "build": "vite build",
+    "build": "tsc --noEmit && vite build",
     "serve": "vite preview"
   },
   "engine-strict": true,
@@ -22,10 +22,11 @@
     "pnpm": "12.26.0",
     "typescript": "7.0.2",
     "vite": "8.4.0",
-    "vite-plugin-solid": "2.11.17"
+    "@solidjs/vite-plugin": "3.0.1"
   },
   "dependencies": {
     "@solidjs/router": "2.0.1",
+    "@solidjs/web": "2.0.4",
     "crypto-js": "4.2.0",
     "linkify-element": "4.4.0",
     "linkifyjs": "4.4.0",

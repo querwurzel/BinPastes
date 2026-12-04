@@ -1,5 +1,5 @@
 import {useNavigate} from '@solidjs/router';
-import {JSX} from 'solid-js';
+import type {JSX} from '@solidjs/web';
 import {useSearchParams} from '@solidjs/router';
 import ApiClient from '../api/client';
 import {PasteCreateCmd} from '../api/model/PasteCreateCmd';

@@ -58,6 +58,6 @@
     margin-bottom: 1rem;
 }
 
-.searchLinkActive {
+.searchLink[data-active] {
     display: none;
 }

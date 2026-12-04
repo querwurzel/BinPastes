@@ -1,5 +1,6 @@
 import {useNavigate, useParams} from '@solidjs/router';
-import {Component, createResource, JSX, lazy, Match, Switch} from 'solid-js';
+import {Component, createMemo, Errored, lazy, Loading, Show} from 'solid-js';
+import type {JSX} from '@solidjs/web';
 import ApiClient from '../api/client';
 import type {PasteView} from '../api/model/PasteView';
 import {AppContext} from '../AppContext';
@@ -13,9 +14,8 @@ const Read: Component = (): JSX.Element => {
 
   const params = useParams<{id: string}>();
 
-  const [paste] = createResource(
-    () => params.id,
-    (id) => AppContext.popPasteCreated() || ApiClient.findPaste(id)
+  const paste = createMemo<PasteView>(
+    () => AppContext.popPasteCreated() || ApiClient.findPaste(params.id)
   );
 
   function burnPaste(): Promise<PasteView> {
@@ -40,14 +40,13 @@ const Read: Component = (): JSX.Element => {
   }
 
   return (
-    <Switch>
-      <Match when={paste.error}>
-        <NotFound/>
-      </Match>
-      <Match when={paste.state === 'ready'}>
-        <ReadPaste initialPaste={paste()} onBurnPaste={burnPaste} onClonePaste={clonePaste} onDeletePaste={deletePaste}/>
-      </Match>
-    </Switch>
+    <Errored fallback={<NotFound/>}>
+      <Loading>
+        <Show when={paste()} keyed>{p =>
+          <ReadPaste initialPaste={p} onBurnPaste={burnPaste} onClonePaste={clonePaste} onDeletePaste={deletePaste}/>
+        }</Show>
+      </Loading>
+    </Errored>
   )
 }
 

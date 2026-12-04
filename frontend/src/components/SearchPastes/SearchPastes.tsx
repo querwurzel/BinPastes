@@ -1,24 +1,24 @@
-import {Component, JSX, Show, For} from 'solid-js';
-import {A} from '@solidjs/router';
+import {Component, Show, For} from 'solid-js';
+import type {JSX} from '@solidjs/web';
 import {PasteSearchView} from '../../api/model/PasteSearchView';
 import {toDateTimeString} from '../../datetime/DateTimeUtil';
 import styles from "./searchPastes.module.css";
 
 type SearchPastesProps = {
-  term: string
+  term: string | null
   pastes: Array<PasteSearchView>
   onSearchPastes: (term: string) => void
 }
 
-const SearchPastes: Component<SearchPastesProps> = ({term, pastes, onSearchPastes}): JSX.Element => {
+const SearchPastes: Component<SearchPastesProps> = (props): JSX.Element => {
 
-  let searchInput: HTMLInputElement;
+  let searchInput!: HTMLInputElement;
 
   function submitOnClick(e: Event) {
     e.preventDefault();
 
     if (searchInput.value?.length >= 3) {
-      onSearchPastes(searchInput.value);
+      props.onSearchPastes(searchInput.value);
     }
   }
 
@@ -32,19 +32,19 @@ const SearchPastes: Component<SearchPastesProps> = ({term, pastes, onSearchPaste
     <>
       <form autocomplete="off" class={styles.searchForm} onSubmit={submitOnClick}>
         <fieldset>
-          <input ref={searchInput} onKeyUp={submitOnEnter} name="term" value={term} type="search" required minlength="3" maxlength="25" placeholder="Search for pastes" autofocus />
+          <input ref={searchInput} onKeyUp={submitOnEnter} name="term" value={props.term ?? ''} type="search" required minlength="3" maxlength="25" placeholder="Search for pastes" autofocus />
           <input type="submit" value="Search"/>
           <input type="reset" value="Reset"/>
         </fieldset>
       </form>
 
-      <Show when={term}>
+      <Show when={props.term}>
       <div class={styles.searchResults}>
-        <Show when={pastes.length} fallback={<strong class={styles.item}>Nothing found</strong>}>
+        <Show when={props.pastes.length} fallback={<strong class={styles.item}>Nothing found</strong>}>
         <ol>
-          <For each={pastes}>{item =>
+          <For each={props.pastes}>{item =>
           <li class={styles.item}>
-            <p><A href={'/paste/' + item.id}>{item.title || 'Untitled' }</A></p>
+            <p><a href={'/paste/' + item.id}>{item.title || 'Untitled' }</a></p>
             <div>
               <span><strong>Created:</strong> <time>{toDateTimeString(item.dateCreated)}</time></span>
               <span> | </span>
