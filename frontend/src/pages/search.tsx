@@ -15,8 +15,8 @@ const Search: () => JSX.Element = () => {
     return term ? ApiClient.searchAll(term) : [];
   });
 
-  function effectiveTerm(): string | null {
-    return (searchTerm.q && searchTerm.q.length >= 3) ? searchTerm.q.toString() : null;
+  function effectiveTerm(): string | undefined {
+    return (searchTerm.q && searchTerm.q.length >= 3) ? searchTerm.q.toString() : undefined;
   }
 
   function updateSearchTerm(term: string) {
