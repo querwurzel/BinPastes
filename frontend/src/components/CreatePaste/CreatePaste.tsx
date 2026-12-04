@@ -11,11 +11,11 @@ type CreatePasteProps = {
 }
 
 type FormModel = {
-  title?: string
   content: string
+  title?: string
+  password?: string
   expiry?: 'ONE_HOUR' | 'ONE_DAY' | 'ONE_WEEK' | 'ONE_MONTH' | 'THREE_MONTHS' | 'ONE_YEAR' | 'NEVER'
   exposure?: 'PUBLIC' | 'UNLISTED' | 'ONCE'
-  password?: string
 }
 
 const CreatePaste: Component<CreatePasteProps> = ({onCreatePaste, initialPaste}): JSX.Element => {
