@@ -1,34 +1,34 @@
 
-function toDateTimeString(date: string | Date): string | null {
+function toDateTimeString(date?: string | Date): string | undefined {
   if (!date) {
-    return null;
+    return undefined;
   }
 
   const instant = toDate(date);
   return toTimeString(instant) + ' / ' + toDateString(instant);
 }
 
-function toDateString(date: string | Date): string | null {
+function toDateString(date?: string | Date): string | undefined {
   if (!date) {
-    return null;
+    return undefined;
   }
 
   const instant = toDate(date);
   return instant.toLocaleDateString(navigator.language || 'en', {day: '2-digit', month: 'long', year: 'numeric'});
 }
 
-function toTimeString(date: string | Date): string | null {
+function toTimeString(date?: string | Date): string | undefined {
   if (!date) {
-    return null;
+    return undefined;
   }
 
   const instant = toDate(date);
   return instant.toLocaleTimeString(navigator.language || 'en', {hour: '2-digit', minute: '2-digit'});
 }
 
-function relativeDiffLabel(date: string | Date): string | null {
+function relativeDiffLabel(date?: string | Date): string | undefined {
   if (!date) {
-    return null;
+    return undefined;
   }
 
   const instant = toDate(date);
@@ -75,7 +75,7 @@ function relativeDiffLabel(date: string | Date): string | null {
   }
 
   return toDateString(instant);
-};
+}
 
 function toDate(date: string | Date): Date {
   if (date instanceof Date) {

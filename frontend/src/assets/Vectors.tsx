@@ -1,4 +1,4 @@
-import {JSX} from 'solid-js';
+import type {JSX} from '@solidjs/web';
 import './vectors.css';
 
 // Source: https://fontawesome.com/icons/

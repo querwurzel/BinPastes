@@ -1,11 +1,10 @@
-import {A} from "@solidjs/router";
-import {JSX} from "solid-js";
+import type {JSX} from '@solidjs/web';
 import './header.css';
 
 const Header: () => JSX.Element = () => {
   return (
     <h1>
-      <A href={'/'}>BinPastes</A>
+      <a href={'/'}>BinPastes</a>
       <img src="/favicon.png" alt="" />
     </h1>
   )

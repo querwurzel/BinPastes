@@ -1,4 +1,5 @@
-import {Component, createEffect, createSignal, For, JSX, on, onMount, onCleanup, Show, Switch, Match} from 'solid-js';
+import {Component, createEffect, createSignal, For, onSettled, onCleanup, Show, Switch, Match} from 'solid-js';
+import type {JSX} from '@solidjs/web';
 import linkifyElement from 'linkify-element';
 import {PasteView} from '../../api/model/PasteView';
 import {decrypt} from '../../crypto/CryptoUtil';
@@ -18,12 +19,12 @@ const ReadPaste: Component<ReadPasteProps> = ({initialPaste, onBurnPaste, onClon
   const [paste, setPaste] = createSignal<PasteView>(initialPaste);
   const [isEncrypted, setEncrypted] = createSignal<boolean>(initialPaste.isEncrypted);
 
-  let keyInput: HTMLInputElement;
-  let contentElement: HTMLPreElement;
+  let keyInput!: HTMLInputElement;
+  let contentElement!: HTMLPreElement;
 
-  createEffect(on(paste, () => linkifyContent()));
+  createEffect(() => paste(), () => linkifyContent());
 
-  onMount(() => {
+  onSettled(() => {
     window.addEventListener("keydown", onCopyContent);
   })
 
@@ -35,7 +36,6 @@ const ReadPaste: Component<ReadPasteProps> = ({initialPaste, onBurnPaste, onClon
     linkifyElement(contentElement, {
       target: {
         url: '_blank',
-        email: null,
       }
     });
   }
@@ -166,7 +166,7 @@ const ReadPaste: Component<ReadPasteProps> = ({initialPaste, onBurnPaste, onClon
         </div>
       </Show>
 
-      <Show when={paste().content} fallback={<div ref={contentElement}></div>}>
+      <Show when={paste().content} fallback={<pre ref={contentElement} hidden></pre>}>
         <Show when={paste().isEncrypted && isEncrypted()}>
           <div class={styles.encryption}>
             <strong>Encrypted!</strong> Enter password to decipher:

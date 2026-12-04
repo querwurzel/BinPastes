@@ -10,26 +10,27 @@
   "scripts": {
     "start": "vite",
     "dev": "vite",
-    "build": "vite build",
+    "build": "tsc --noEmit && vite build",
     "serve": "vite preview"
   },
   "engine-strict": true,
   "engines": {
-    "node": "24"
+    "node": "26"
   },
   "devDependencies": {
     "@types/crypto-js": "4.2.2",
-    "pnpm": "12.16.1",
+    "pnpm": "12.26.0",
     "typescript": "7.0.2",
-    "vite": "8.3.5",
-    "vite-plugin-solid": "2.11.14"
+    "vite": "8.4.0",
+    "@solidjs/vite-plugin": "3.0.1"
   },
   "dependencies": {
-    "@solidjs/router": "1.0.0",
+    "@solidjs/router": "2.0.1",
+    "@solidjs/web": "2.0.4",
     "crypto-js": "4.2.0",
     "linkify-element": "4.4.0",
     "linkifyjs": "4.4.0",
     "mvp.css": "1.18.0",
-    "solid-js": "1.9.17"
+    "solid-js": "2.0.4"
   }
 }

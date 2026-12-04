@@ -1,20 +1,24 @@
 /* @refresh reload */
-import {Router, Route} from '@solidjs/router';
-import {JSX, lazy} from 'solid-js';
-import {render} from 'solid-js/web';
+import {createRouter} from '@solidjs/router';
+import {lazy} from 'solid-js';
+import {render} from '@solidjs/web';
+import type {JSX} from '@solidjs/web';
 import App from './App';
 import Create from './pages/create';
 import Search from './pages/search';
 import './index.css';
 
-const Read = lazy(() => import('./pages/read'));
-const NotFound = lazy(() => import('./pages/404'));
+const Router = createRouter({
+  routes: [
+    { path: '/', component: Create },
+    { path: '/paste/search', component: Search },
+    { path: '/paste/:id', component: lazy(() => import('./pages/read')) },
+    { path: '*404', component: lazy(() => import('./pages/404')) },
+  ],
+});
 
 render((): JSX.Element => (
-  <Router root={App}>
-    <Route path="/" component={Create} />
-    <Route path="/paste/search" component={Search} />
-    <Route path="/paste/:id" component={Read} />
-    <Route path="*" component={NotFound} />
+  <Router>
+    {props => <App>{props.children}</App>}
   </Router>
 ), document.body);

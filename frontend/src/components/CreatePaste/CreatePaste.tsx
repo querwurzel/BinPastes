@@ -1,5 +1,5 @@
-import {Component, JSX, onMount, onCleanup} from "solid-js";
-import {createStore} from "solid-js/store";
+import {Component, createStore, onSettled, onCleanup} from "solid-js";
+import type {JSX} from "@solidjs/web";
 import {PasteCreateCmd} from "../../api/model/PasteCreateCmd";
 import {encrypt} from "../../crypto/CryptoUtil";
 import {PasteClone} from "../../AppContext";
@@ -11,11 +11,11 @@ type CreatePasteProps = {
 }
 
 type FormModel = {
-  title?: string
   content: string
+  title?: string
+  password?: string
   expiry?: 'ONE_HOUR' | 'ONE_DAY' | 'ONE_WEEK' | 'ONE_MONTH' | 'THREE_MONTHS' | 'ONE_YEAR' | 'NEVER'
   exposure?: 'PUBLIC' | 'UNLISTED' | 'ONCE'
-  password?: string
 }
 
 const CreatePaste: Component<CreatePasteProps> = ({onCreatePaste, initialPaste}): JSX.Element => {
@@ -25,10 +25,10 @@ const CreatePaste: Component<CreatePasteProps> = ({onCreatePaste, initialPaste})
     content: initialPaste?.content || "",
   });
 
-  let creationForm: HTMLFormElement
-  let submitInput: HTMLInputElement
+  let creationForm!: HTMLFormElement
+  let submitInput!: HTMLInputElement
 
-  onMount(() => {
+  onSettled(() => {
     window.addEventListener("keydown", globalSubmitPaste);
   })
 
@@ -50,20 +50,20 @@ const CreatePaste: Component<CreatePasteProps> = ({onCreatePaste, initialPaste})
     return (event: Event) => {
         const inputElement = event.currentTarget as HTMLInputElement;
 
-        setForm({
-          [fieldName]: inputElement.value
+        setForm(draft => {
+          (draft as Record<keyof FormModel, string>)[fieldName] = inputElement.value;
         });
     }
   }
 
   function resetCreatePaste() {
-    setForm({
-          title: null,
-          password: null,
-          content: null,
-          expiry: null,
-          exposure: null
-        } as FormModel)
+    setForm(draft => {
+      draft.content = "";
+      draft.title = undefined;
+      draft.password = undefined;
+      draft.expiry = undefined;
+      draft.exposure = undefined;
+    });
 
     submitInput.style.backgroundColor = "";
   }
@@ -80,8 +80,8 @@ const CreatePaste: Component<CreatePasteProps> = ({onCreatePaste, initialPaste})
     }
 
     const data: PasteCreateCmd = {
+      content: form.content,
       ...(form.title && { title: form.title }),
-      ...(form.content && { content: form.content }),
       ...(form.expiry && { expiry: form.expiry }),
       ...(form.exposure && { exposure: form.exposure })
     }
@@ -134,7 +134,7 @@ const CreatePaste: Component<CreatePasteProps> = ({onCreatePaste, initialPaste})
                  id="title"
                  name="title"
                  placeholder="Title"
-                 maxLength={255}
+                 maxlength={255}
                  value={form.title}
                  onInput={updateFormField("title")}/>
         </div>

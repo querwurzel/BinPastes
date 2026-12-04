@@ -1,11 +1,12 @@
-import {JSX, Component, ParentProps} from 'solid-js';
-import { useLocation } from "@solidjs/router";
+import {ParentComponent} from 'solid-js';
+import type {JSX} from '@solidjs/web';
+import {useLocation} from '@solidjs/router';
 import Footer from './components/Footer/Footer';
 import Header from './components/Header/Header';
 import RecentPastes from './components/RecentPastes/RecentPastes';
 import styles from './App.module.css';
 
-const App: Component = (props: ParentProps): JSX.Element => {
+const App: ParentComponent = (props): JSX.Element => {
 
   const location = useLocation();
 
@@ -23,7 +24,7 @@ const App: Component = (props: ParentProps): JSX.Element => {
           </div>
         </main>
 
-        <aside classList={{ [styles.right] : true, [styles.rightMobile]: location.pathname.startsWith("/paste/") }}>
+        <aside class={{ [styles.right]: true, [styles.rightMobile]: location.pathname.startsWith("/paste/") }}>
           <RecentPastes />
         </aside>
 

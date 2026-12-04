@@ -1,5 +1,6 @@
 import {useNavigate} from '@solidjs/router';
-import {JSX} from 'solid-js';
+import {untrack} from 'solid-js';
+import type {JSX} from '@solidjs/web';
 import {useSearchParams} from '@solidjs/router';
 import ApiClient from '../api/client';
 import {PasteCreateCmd} from '../api/model/PasteCreateCmd';
@@ -11,6 +12,8 @@ const Create: () => JSX.Element = () => {
   const navigate = useNavigate();
 
   const [params] = useSearchParams();
+
+  const initialPaste = untrack(effectiveInitialPaste);
 
   function createPaste(cmd: PasteCreateCmd): Promise<void> {
     return ApiClient.createPaste(cmd)
@@ -53,7 +56,7 @@ const Create: () => JSX.Element = () => {
   }
 
   return (
-    <CreatePaste initialPaste={effectiveInitialPaste()} onCreatePaste={createPaste} />
+    <CreatePaste initialPaste={initialPaste} onCreatePaste={createPaste} />
   )
 }
 
