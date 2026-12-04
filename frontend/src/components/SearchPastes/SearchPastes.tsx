@@ -5,7 +5,7 @@ import {toDateTimeString} from '../../datetime/DateTimeUtil';
 import styles from "./searchPastes.module.css";
 
 type SearchPastesProps = {
-  term: string | null
+  term?: string
   pastes: Array<PasteSearchView>
   onSearchPastes: (term: string) => void
 }
@@ -32,7 +32,7 @@ const SearchPastes: Component<SearchPastesProps> = (props): JSX.Element => {
     <>
       <form autocomplete="off" class={styles.searchForm} onSubmit={submitOnClick}>
         <fieldset>
-          <input ref={searchInput} onKeyUp={submitOnEnter} name="term" value={props.term ?? ''} type="search" required minlength="3" maxlength="25" placeholder="Search for pastes" autofocus />
+          <input ref={searchInput} onKeyUp={submitOnEnter} name="term" value={props.term} type="search" required minlength="3" maxlength="25" placeholder="Search for pastes" autofocus />
           <input type="submit" value="Search"/>
           <input type="reset" value="Reset"/>
         </fieldset>
