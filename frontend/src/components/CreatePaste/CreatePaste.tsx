@@ -58,9 +58,9 @@ const CreatePaste: Component<CreatePasteProps> = ({onCreatePaste, initialPaste})
 
   function resetCreatePaste() {
     setForm(draft => {
+      draft.content = "";
       draft.title = undefined;
       draft.password = undefined;
-      draft.content = "";
       draft.expiry = undefined;
       draft.exposure = undefined;
     });
