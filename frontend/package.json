@@ -15,11 +15,11 @@
   },
   "engine-strict": true,
   "engines": {
-    "node": "24"
+    "node": "26"
   },
   "devDependencies": {
     "@types/crypto-js": "4.2.2",
-    "pnpm": "12.24.0",
+    "pnpm": "12.26.0",
     "typescript": "7.0.2",
     "vite": "8.4.0",
     "vite-plugin-solid": "2.11.17"
